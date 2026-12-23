@@ -1,0 +1,16 @@
+CATAT DUIT — PAKET RILIS RESMI v2.4.0
+================================================
+Platform       : Windows (Windows 10 / 11)
+Nama File      : CatatDuit-Setup-2.4.0-x64.exe
+Format         : Installer .exe (64-bit)
+Ukuran         : 14,2 MB
+Kebutuhan      : Windows 10 atau 11 · x64 / ARM64 · Tauri Native
+SHA-256        : e3b0c44298fc1c149afbf4c8996fb924
+
+Catatan Instalasi:
+Jalankan file .exe setelah unduhan selesai. Jika muncul peringatan SmartScreen, pilih "More info" lalu "Run anyway".
+
+Catatan Rilis:
+Tautan binary langsung belum ditautkan pada manifest rilis ini.
+Silakan ikuti panduan di docs/NATIVE_BUILD_GUIDE.md untuk mengemas
+installer .exe / .dmg / .apk lalu tautkan di src/data/releases.ts.

@@ -1,0 +1,12 @@
+{
+  "appId": "com.catatduit.app",
+  "appName": "Catat Duit",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#070b0a"
+  }
+}

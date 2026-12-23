@@ -1,0 +1,8 @@
+{
+  "name": "Catat Duit",
+  "description": "Smart Cashflow & Personal Finance Tracker — catat pemasukan, pengeluaran, split bill, celengan impian, tagihan rutin, dan analitik arus kas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
