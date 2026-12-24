@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   ChevronDown,
+  Clock,
   Cloud,
   Download,
   Heart,
@@ -13,6 +14,7 @@ import {
 import {
   APP_RELEASE_VERSION,
   detectUserPlatform,
+  getPrimaryDownloadRelease,
   PLATFORM_RELEASES,
   SOCIABUZZ_SUPPORT_URL,
   type PlatformId,
@@ -57,7 +59,7 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
 }) => {
   const recommendedId = useMemo(() => detectUserPlatform(), []);
   const recommendedRelease = useMemo(
-    () => PLATFORM_RELEASES.find((r) => r.id === recommendedId) ?? PLATFORM_RELEASES[0],
+    () => getPrimaryDownloadRelease(recommendedId),
     [recommendedId]
   );
 
@@ -66,12 +68,12 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
 
   const faqs = [
     {
-      q: 'Apakah Catat Duit versi Windows, macOS, dan Android benar-benar gratis?',
-      a: 'Ya, seluruh fitur Catat Duit—termasuk multi-dompet, Split Bill otomatis, Celengan Impian, dan sinkronisasi cloud—gratis sepenuhnya tanpa iklan dan tanpa biaya langganan. Dukungan lewat SociaBuzz bersifat sukarela.',
+      q: 'Apakah Catat Duit versi Windows dan Android benar-benar gratis?',
+      a: 'Ya, seluruh fitur Catat Duit—termasuk multi-dompet, Split Bill otomatis, Celengan Impian, dan sinkronisasi cloud—gratis sepenuhnya tanpa iklan dan tanpa biaya langganan. Dukungan lewat SociaBuzz bersifat sukarela. Versi macOS juga sedang disiapkan (Coming Soon).',
     },
     {
-      q: 'Apakah catatan keuangan antar HP Android dan PC/Mac bisa tersinkron?',
-      a: 'Bisa. Cukup masuk dengan akun Google yang sama di menu Pengaturan pada aplikasi Windows, macOS, dan Android. Data akan tersinkron otomatis lewat Firebase Firestore.',
+      q: 'Apakah catatan keuangan antar HP Android dan PC Windows bisa tersinkron?',
+      a: 'Bisa. Cukup masuk dengan akun Google yang sama di menu Pengaturan pada aplikasi Android maupun Windows (dan nantinya macOS). Data akan tersinkron otomatis lewat Firebase Firestore.',
     },
     {
       q: 'Bagaimana cara memasang file .apk di HP Android?',
@@ -285,7 +287,7 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
         </section>
 
         {/* Platform Picker */}
-        <section id="platform" className="py-12 sm:py-16 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8">
+        <section id="platform" className="scroll-mt-18 py-12 sm:py-16 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
               Pilih Penginstal Sesuai Perangkatmu
@@ -299,7 +301,8 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {PLATFORM_RELEASES.map((rel) => {
-              const isRecommended = rel.id === recommendedId;
+              const isComingSoon = Boolean(rel.comingSoon);
+              const isRecommended = !isComingSoon && rel.id === recommendedRelease.id;
               return (
                 <article
                   key={rel.id}
@@ -307,18 +310,28 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
                     isRecommended
                       ? 'border-emerald-500/60 dark:border-emerald-500/50'
                       : 'border-zinc-200 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700'
-                  }`}
+                  } ${isComingSoon ? 'opacity-85' : ''}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div
+                        className={`w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center shrink-0 ${
+                          isComingSoon
+                            ? 'text-zinc-500 dark:text-zinc-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
                         <PlatformGlyph id={rel.id} className="w-6 h-6" />
                       </div>
-                      {isRecommended && (
+                      {isComingSoon ? (
+                        <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                          Coming Soon
+                        </span>
+                      ) : isRecommended ? (
                         <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                           Perangkatmu
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
                     <div className="space-y-1">
@@ -326,11 +339,21 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
                         {rel.name}
                       </h3>
                       <div className="text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-1.5 font-mono-nums">
-                        <span>v{rel.version}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{rel.formatLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{rel.size}</span>
+                        {isComingSoon ? (
+                          <>
+                            <span>Coming Soon</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rel.formatLabel}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>v{rel.version}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rel.formatLabel}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rel.size}</span>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -339,22 +362,34 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRelease(rel)}
-                    className={`w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
-                      isRecommended
-                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50'
-                    }`}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>
-                      {rel.id === 'android'
-                        ? 'Unduh APK Android'
-                        : `Unduh untuk ${rel.name}`}
-                    </span>
-                  </button>
+                  {isComingSoon ? (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-900/70 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 cursor-not-allowed whitespace-nowrap"
+                    >
+                      <Clock className="w-4 h-4" />
+                      <span>Coming Soon</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRelease(rel)}
+                      className={`w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
+                        isRecommended
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                          : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50'
+                      }`}
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>
+                        {rel.id === 'android'
+                          ? 'Unduh APK Android'
+                          : `Unduh untuk ${rel.name}`}
+                      </span>
+                    </button>
+                  )}
                 </article>
               );
             })}
@@ -362,7 +397,7 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
         </section>
 
         {/* Core Capabilities (Editorial Numbered Bento) */}
-        <section id="keunggulan" className="py-12 sm:py-16 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8">
+        <section id="keunggulan" className="scroll-mt-18 py-12 sm:py-16 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
               Dirancang untuk Pencatatan Cepat Tanpa Ribet
@@ -433,7 +468,7 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
         </section>
 
         {/* Security & Transparency */}
-        <section id="keamanan" className="py-12 border-t border-zinc-200/80 dark:border-zinc-800/80">
+        <section id="keamanan" className="scroll-mt-18 py-12 border-t border-zinc-200/80 dark:border-zinc-800/80">
           <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#0f1613] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
@@ -457,7 +492,7 @@ export const DownloadPortal: React.FC<DownloadPortalProps> = ({
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="py-12 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-6">
+        <section id="faq" className="scroll-mt-18 py-12 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-6">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
             Pertanyaan Umum
           </h2>

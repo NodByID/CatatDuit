@@ -180,10 +180,10 @@ export const SupportDownloadModal: React.FC<SupportDownloadModalProps> = ({
             <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/75 px-4 py-3 space-y-1 text-xs">
               <div className="flex items-center gap-1.5 font-semibold text-zinc-800 dark:text-zinc-200">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Verifikasi Berkas</span>
+                <span>Sumber Rilis Resmi</span>
               </div>
-              <div className="font-mono-nums text-[11px] text-zinc-500 dark:text-zinc-400 break-all">
-                Versi {release.version} · SHA-256: {release.sha256}...
+              <div className="font-mono-nums text-[11px] text-zinc-500 dark:text-zinc-400 break-words">
+                Versi {release.version} · {release.fileName} · GitHub Releases (NodByID/CatatDuit)
               </div>
             </div>
 

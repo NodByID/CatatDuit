@@ -13,6 +13,8 @@ export interface PlatformRelease {
   installTip: string;
   /** Isi dengan URL langsung ke installer (.exe / .dmg / .apk), misal dari GitHub Releases. */
   downloadUrl: string | null;
+  /** Tandai true jika platform masih dalam persiapan / Coming Soon. */
+  comingSoon?: boolean;
 }
 
 /** URL halaman SociaBuzz resmi Catat Duit. */
@@ -49,14 +51,15 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     name: 'Windows',
     osLabel: 'Windows 10 / 11',
     formatLabel: 'Installer .exe (64-bit)',
-    fileName: 'CatatDuit-Setup-2.4.0-x64.exe',
+    fileName: 'Catat.Duit_2.4.0_x64-setup.exe',
     version: APP_RELEASE_VERSION,
-    size: '14,2 MB',
+    size: '2,4 MB',
     requirements: 'Windows 10 atau 11 · x64 / ARM64 · Tauri Native',
-    sha256: 'e3b0c44298fc1c149afbf4c8996fb924',
+    sha256: '',
     installTip:
       'Jalankan file .exe setelah unduhan selesai. Jika muncul peringatan SmartScreen, pilih "More info" lalu "Run anyway".',
-    downloadUrl: null,
+    downloadUrl:
+      'https://github.com/NodByID/CatatDuit/releases/download/v2.4.0/Catat.Duit_2.4.0_x64-setup.exe',
   },
   {
     id: 'macos',
@@ -65,26 +68,28 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     formatLabel: 'Universal .dmg',
     fileName: 'CatatDuit-2.4.0-universal.dmg',
     version: APP_RELEASE_VERSION,
-    size: '16,8 MB',
-    requirements: 'macOS 12 Monterey atau lebih baru · Universal Binary',
-    sha256: '8f434346648f6b96df89dda901c5176b',
+    size: 'Segera hadir',
+    requirements: 'macOS 12 Monterey atau lebih baru · Dalam persiapan rilis',
+    sha256: '',
     installTip:
-      'Buka file .dmg lalu seret ikon Catat Duit ke folder Applications. Data lokal tetap aman saat memperbarui versi.',
+      'Versi macOS sedang disiapkan dan akan segera tersedia untuk diunduh.',
     downloadUrl: null,
+    comingSoon: true,
   },
   {
     id: 'android',
     name: 'Android',
     osLabel: 'Android 8.0+',
     formatLabel: 'Paket .apk',
-    fileName: 'CatatDuit-2.4.0-release.apk',
+    fileName: 'Catat.Duit.apk',
     version: APP_RELEASE_VERSION,
-    size: '11,5 MB',
+    size: '5,3 MB',
     requirements: 'Android 8.0 Oreo ke atas · ARM64 & ARMv7',
-    sha256: '2c26b46b68ffc68ff99b453c1d304134',
+    sha256: '',
     installTip:
       'Buka file .apk dari Pengelola File, lalu izinkan pemasangan aplikasi dari sumber browser saat diminta Android.',
-    downloadUrl: null,
+    downloadUrl:
+      'https://github.com/NodByID/CatatDuit/releases/download/v2.4.0/Catat.Duit.apk',
   },
 ];
 
@@ -94,4 +99,10 @@ export function detectUserPlatform(): PlatformId {
   if (/android/.test(ua)) return 'android';
   if (/macintosh|mac os x/.test(ua) && !/iphone|ipad/.test(ua)) return 'macos';
   return 'windows';
+}
+
+export function getPrimaryDownloadRelease(preferredId: PlatformId = detectUserPlatform()): PlatformRelease {
+  const matched = PLATFORM_RELEASES.find((r) => r.id === preferredId && !r.comingSoon);
+  if (matched) return matched;
+  return PLATFORM_RELEASES.find((r) => !r.comingSoon) ?? PLATFORM_RELEASES[0];
 }

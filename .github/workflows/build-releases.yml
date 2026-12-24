@@ -6,20 +6,21 @@ on:
       platform:
         description: 'Pilih platform yang ingin di-build'
         required: true
-        default: 'all'
+        default: 'windows-and-android'
         type: choice
         options:
-          - all
-          - macos
+          - windows-and-android
           - windows
           - android
+          - macos
+          - all
   push:
     tags:
       - 'v*'
 
 jobs:
   build-windows:
-    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'windows'
+    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'windows-and-android' || inputs.platform == 'all' || inputs.platform == 'windows'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
           path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
 
   build-macos:
-    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'macos'
+    if: github.event_name == 'workflow_dispatch' && (inputs.platform == 'macos' || inputs.platform == 'all')
     # Gunakan runner Intel untuk menghindari antrean penuh pada pool macOS arm64 (macos-latest).
     # Target universal-apple-darwin tetap menghasilkan .dmg untuk Apple Silicon (M1-M4) dan Intel.
     runs-on: macos-15-intel
@@ -91,7 +92,7 @@ jobs:
           path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
 
   build-android:
-    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'android'
+    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'windows-and-android' || inputs.platform == 'all' || inputs.platform == 'android'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
